@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>KI-Filmstudio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1220;--card:#1a1f35;--card2:#232a47;--acc:#ff5d8f;--acc2:#7c5cff;--txt:#eef0ff;--mut:#9aa3c7;--ok:#3ddc97;--warn:#ffcf5c}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:16px}
+header{display:flex;align-items:center;gap:18px;padding:12px 22px;background:#151a2e;border-bottom:1px solid #262d4d;position:sticky;top:0;z-index:5}
+header h1{font-size:21px;margin:0;cursor:pointer}header nav{display:flex;gap:6px}
+header nav button{background:none;border:0;color:var(--mut);font-size:15px;padding:8px 12px;border-radius:9px;cursor:pointer}
+header nav button.on{background:var(--card2);color:var(--txt)}
+.dots{margin-left:auto;display:flex;gap:12px;font-size:13px;color:var(--mut);align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;margin-right:4px}.dot.ok{background:var(--ok)}
+.sw{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--txt)}
+main{display:grid;grid-template-columns:1fr 330px;gap:20px;padding:22px;max-width:1500px;margin:auto}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+h2{margin:4px 0 18px;font-size:28px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.tile{background:linear-gradient(145deg,var(--card),var(--card2));border:1px solid #2c3459;border-radius:18px;padding:22px;cursor:pointer;transition:.15s;min-height:150px}
+.grp{margin:26px 0 12px;font-size:19px;color:var(--mut);font-weight:600}.tile.off{opacity:.45}.tile:hover{transform:translateY(-3px);border-color:var(--acc)}.tile .ic{font-size:42px}.tile b{display:block;font-size:20px;margin:8px 0 4px}.tile span{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid #2a3256;border-radius:16px;padding:20px;margin-bottom:16px}
+.steps{display:flex;gap:8px;margin-bottom:18px}.steps div{flex:1;padding:10px;border-radius:10px;background:var(--card);color:var(--mut);text-align:center;font-weight:600;cursor:pointer}
+.steps div.on{background:linear-gradient(90deg,var(--acc2),var(--acc));color:#fff}.steps div.done{color:var(--ok)}
+label{display:block;margin:12px 0 5px;color:var(--mut);font-size:14px}
+input[type=text],input[type=number],textarea,select{width:100%;background:#0e1222;color:var(--txt);border:1px solid #333c66;border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.btn{background:var(--card2);color:var(--txt);border:1px solid #3a4475;border-radius:11px;padding:10px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn.big{background:linear-gradient(90deg,var(--acc2),var(--acc));border:0;font-size:18px;font-weight:700;padding:14px 26px}
+.btn.magic{background:#2d2459;border-color:var(--acc2)}.btn.sm{padding:5px 10px;font-size:13px}.btn:disabled{opacity:.5;cursor:wait}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:8px 14px;border-radius:20px;background:#0e1222;border:1px solid #333c66;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip.on{border-color:var(--acc);background:#3a1f35}.chip img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.check{display:flex;align-items:center;gap:8px;margin:10px 0;cursor:pointer}.check input{width:19px;height:19px}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}.tag{font-size:11px;padding:2px 7px;border-radius:8px;background:#1f4d3a;color:var(--ok);margin-left:6px}
+.expert{display:none}body.ex .expert{display:block}
+.item{background:#0e1222;border:1px solid #2a3256;border-radius:12px;padding:10px;margin:8px 0}
+.item .row{align-items:flex-start}
+.job{background:var(--card);border:1px solid #2a3256;border-radius:13px;padding:12px;margin-bottom:10px;font-size:14px}
+.job b{display:block;margin-bottom:3px}.bar{height:8px;background:#0e1222;border-radius:5px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.st{color:var(--mut);font-size:13px}.err{color:#ff7a7a}.okc{color:var(--ok)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #262d4d;text-align:left;font-size:14px;vertical-align:top}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.fig img{width:100%;height:190px;object-fit:cover;border-radius:10px;background:#0e1222}
+video{max-width:100%;border-radius:12px;background:#000}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9}.modal.on{display:flex}
+.modal .card{max-width:860px;width:92%;max-height:92vh;overflow:auto}
+.hidden{display:none!important}
+</style></head><body>
+<header><h1 onclick="go('start')">🎬 KI-Filmstudio</h1>
+<nav><button data-v="start" class="on" onclick="go('start')">Start</button><button data-v="projekte" onclick="go('projekte')">Projekte</button>
+<button data-v="figuren" onclick="go('figuren')">Figuren</button><button data-v="einst" onclick="go('einst')">Einstellungen</button></nav>
+<div class="dots" title="Grau = schläft, startet automatisch wenn nötig"><span><i class="dot" id="d_comfy"></i>Bilder-KI</span><span><i class="dot" id="d_vs"></i>Stimmen</span><span><i class="dot" id="d_llm"></i>Skript-KI</span>
+<label class="sw"><input type="checkbox" id="exp" onchange="document.body.classList.toggle('ex',this.checked);localStorage.ex=this.checked?1:''"> Experte</label></div></header>
+<main><section id="view"></section>
+<aside><h3 style="margin-top:4px">⏳ Aufträge</h3><div id="jobs"><div class="st">Noch nichts in Arbeit.</div></div>
+<button class="btn sm" onclick="api('/api/openfolder',{}) ">📂 Ausgabe-Ordner öffnen</button></aside></main>
+<div class="modal" id="modal" onclick="if(event.target==this)closeM()"><div class="card" id="mbody"></div></div>
+<script>
+const $=s=>document.querySelector(s), esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={voices:[],figuren:[],styles:[],presets:{},music:[],engines:{},settings:{}}, W=null;
+const MODES={
+ tiktok:{ic:'📱',n:'TikTok 60 Sekunden',d:'Idee rein – fertiges Hochkant-Video mit Bildern, Stimme, Untertiteln',style:1,figs:1,voice:1},
+ puppen:{ic:'🧸',n:'Uwe & Horst',d:'Die zwei Puppen reden miteinander – mit Lippensync',voice:0},
+ kurzfilm:{ic:'🎞️',n:'Kurzfilm',d:'Szenen mit bewegten Bildern und Sprecher',style:1,figs:1,voice:1,aspect:1},
+ erklaer:{ic:'🧑‍🏫',n:'Erklärvideo',d:'Text wird zu Video mit Bildern und Stimme',style:1,figs:1,voice:1,aspect:1},
+ bilder:{ic:'🖼️',n:'Bild-Studio',d:'Einzelbilder oder Serien in 5 Stilen',style:1,figs:1,aspect:1},
+ bewegung:{ic:'💃',n:'Bewegung übertragen',d:'Figur macht die Bewegung aus deinem Video nach'},
+ batch:{ic:'📚',n:'Viele auf einmal',d:'Mehrere Ideen in die Warteschlange – über Nacht'}};
+const GROUPS=[['erstellen','🎬 Erstellen'],['bearbeiten','✂️ Eigene Dateien bearbeiten'],['ton','🎵 Ton & Stimme']];
+const TOOLS={
+ foto_video:{g:'erstellen',ic:'🌄',n:'Foto wird Video',d:'Dein Foto bewegt sich – mit Kamerafahrt',f:['bild','endbild','beschreibung','kamera','sekunden'],ph:'z. B. die Katze dreht den Kopf und blinzelt'},
+ text_video:{g:'erstellen',ic:'✍️',n:'Text wird Video',d:'Szene beschreiben – die KI malt und bewegt sie',f:['idee','style','figuren','aspect','kamera','sekunden']},
+ foto_spricht:{g:'erstellen',ic:'🗣️',n:'Foto spricht',d:'Ein Gesicht oder eine Figur spricht deinen Text',f:['bild','sprechen','engine']},
+ video_stil:{g:'bearbeiten',ic:'🎨',n:'Video umstylen',d:'Dein Video als Comic, Anime, Pixar … – die Bewegung bleibt',f:['video','style','beschreibung','max_seconds','stilbild'],ph:'z. B. ein Ritter in Rüstung'},
+ video_besser:{g:'bearbeiten',ic:'✨',n:'Video verbessern',d:'Schärfer (1080p) und flüssiger (bis 60 Bilder/s)',f:['video','besser']},
+ video_laenger:{g:'bearbeiten',ic:'⏩',n:'Video verlängern',d:'Die KI dreht dein Video ein paar Sekunden weiter',f:['video','beschreibung','kamera','sekunden'],ph:'Was soll danach passieren?'},
+ lipsync:{g:'bearbeiten',ic:'👄',n:'Lippensync',d:'Eigenes Video + neuer Text oder Ton = passende Lippen',f:['video','sprechen','quality']},
+ untertitel:{g:'bearbeiten',ic:'💬',n:'Untertitel',d:'Automatische Untertitel für dein Video',f:['video','subart']},
+ fertig:{g:'bearbeiten',ic:'📦',n:'Fertig machen',d:'Format für TikTok/YouTube, Musik, Soundeffekte, Logo, Intro',f:['video','finish']},
+ bild_besser:{g:'bearbeiten',ic:'🔍',n:'Bild vergrößern',d:'Doppelte Auflösung, schärfer',f:['bild']},
+ bild_stil:{g:'bearbeiten',ic:'🖌️',n:'Foto im neuen Stil',d:'Dein Foto als Comic, Anime, Pixar, Puppe …',f:['bild','style','beschreibung','anzahl','face_fix'],ph:'optional: was soll zu sehen sein?'},
+ sprache:{g:'ton',ic:'🎙️',n:'Sprachaufnahme',d:'Text wird MP3 – mit der Stimme deiner Wahl',f:['text','voice']},
+ klonen:{g:'ton',ic:'🧬',n:'Stimme klonen',d:'Aus 5–20 Sek. Aufnahme wird eine eigene Stimme',f:['klon']},
+ sfx:{g:'ton',ic:'💥',n:'Soundeffekte fürs Video',d:'Die KI hört dein Video und legt Geräusche drunter',a:'fertig',f:['video','sfxp'],fx:{sfx:true}},
+ musik:{g:'ton',ic:'🎶',n:'Musik unterlegen',d:'Musik drunter – wird leiser, wenn jemand spricht',a:'fertig',f:['video','musik']},
+ geraeusch:{g:'ton',ic:'🔊',n:'Geräusch aus Text',d:'z. B. „Donner und Regen“ als Sounddatei',f:['beschreibung','sek10'],ph:'z. B. Hund bellt zweimal'},
+ transkript:{g:'ton',ic:'📝',n:'Text aus Audio/Video',d:'Abschrift als Text + Untertitel-Datei',f:['datei','sprache']}};
+let T=null;
+const CAMS=[['ruhig','📷 Ruhig'],['zoom_rein','🔎 Ranzoomen'],['zoom_raus','🔭 Rauszoomen'],['links','⬅️ Schwenk links'],['rechts','➡️ Schwenk rechts'],['kreisen','🔄 Umkreisen'],['hoch','⬆️ Kran hoch'],['hand','🤳 Handkamera']];
+function toolNeeds(k){const e=S.engines||{};return {foto_spricht:true,lipsync:e.latentsync,geraeusch:e.mmaudio,sfx:e.mmaudio,transkript:e.whisper,klonen:e.chatterbox}[k]??true}
+function startTool(k,params){const s=S.settings||{};T={k,p:Object.assign({kamera:'ruhig',sekunden:5,max_seconds:5,style:k=='video_stil'||k=='bild_stil'?'Comic':(s.default_style||'Realistisch'),aspect:'9:16',figuren:[],engine:'schnell',rife_mult:2,hochskalieren:true,art:'einbrennen',anzahl:2,voice:s.default_voice||'',speed:1,sprache:'de',quality:'schnell',
+ fx:Object.assign({preset:'original',music:TOOLS[k].a=='fertig'&&k=='musik'?'zufall':'aus',sfx:false,intro:false,outro:false,watermark:false},TOOLS[k].fx||{}),opts:{rife:1,upscale:false}},params||{})};location.hash='t='+k;renderTool()}
+function fileF(id,label,acc,have){return `<label>${label}</label><input type="file" id="${id}" accept="${acc}">${have?'<div class="hint okc">✔ Datei gewählt</div>':''}`}
+function renderTool(){const t=TOOLS[T.k],p=T.p,fx=p.fx;let h='';const isV=['foto_video','text_video','foto_spricht','video_stil','video_besser','video_laenger','lipsync','untertitel'].includes(T.k);
+ for(const f of t.f){
+  if(f=='bild')h+=fileF('t_bild',T.k=='foto_spricht'?'Foto mit Gesicht (oder Figur)':'Dein Bild / Foto','image/*',p.bild);
+  if(f=='endbild')h+=fileF('t_endbild','Endbild (optional – das Video läuft vom Foto zu diesem Bild, max. 5 Sek.)','image/*',p.endbild);
+  if(f=='video')h+=fileF('t_video','Dein Video','video/*',p.video);
+  if(f=='datei')h+=fileF('t_datei','Audio- oder Videodatei','audio/*,video/*',p.datei);
+  if(f=='stilbild')h+=`<div class="expert">${fileF('t_stilbild','Eigenes Stil-Bild (optional – so soll das erste Bild aussehen)','image/*',p.stilbild)}</div>`;
+  if(f=='beschreibung')h+=`<label>${T.k=='geraeusch'?'Welches Geräusch?':T.k=='video_stil'?'Wie soll es aussehen? (optional)':'Was soll passieren? (optional)'}</label>${inp('t_besch',p.beschreibung||'',t.ph||'')}`;
+  if(f=='idee')h+=`<label>Was soll zu sehen sein?</label><textarea id="t_idee" placeholder="z. B. Ein Fuchs läuft im Schnee durch einen Wald bei Sonnenaufgang">${esc(p.idee||'')}</textarea>`;
+  if(f=='kamera')h+=`<label>Kamera</label><div class="chips">${CAMS.map(([k,n])=>`<div class="chip${p.kamera==k?' on':''}" onclick="tsync();T.p.kamera='${k}';renderTool()">${n}</div>`).join('')}</div>`;
+  if(f=='sekunden')h+=`<label>Länge in Sekunden</label>${num('t_sek',p.sekunden,2,20)}<div class="hint">Pro 5 Sekunden ca. 5 Min. Rechenzeit.</div>`;
+  if(f=='sek10')h+=`<label>Länge in Sekunden</label>${num('t_sek',p.sekunden>10?6:p.sekunden,1,10)}`;
+  if(f=='max_seconds')h+=`<label>Wie viele Sekunden vom Video? (max. 15)</label>${num('t_maxs',p.max_seconds,1,15)}<div class="hint">Pro 5 Sekunden ca. 4 Min. Rechenzeit.</div>`;
+  if(f=='style')h+=`<label>Stil</label><div class="chips">${S.styles.map(s=>`<div class="chip${p.style==s?' on':''}" onclick="tsync();T.p.style='${s}';renderTool()">${{Comic:'💥',Anime:'🌸',Realistisch:'📷','Pixar-artig':'🧒',Puppen:'🧸'}[s]||'🎨'} ${s}</div>`).join('')}</div>`;
+  if(f=='figuren'&&S.figuren.length)h+=`<label>Figur (optional)</label><div class="chips">${S.figuren.map(x=>`<div class="chip${p.figuren.includes(x.id)?' on':''}" onclick="tsync();T.p.figuren=T.p.figuren.includes('${x.id}')?[]:['${x.id}'];renderTool()">${x.bild?`<img src="${fileURL(x.bild)}">`:'👤'} ${esc(x.name)}</div>`).join('')}</div>`;
+  if(f=='aspect')h+=`<label>Format</label>${sel('t_aspect',[['9:16','Hochkant 9:16'],['16:9','Quer 16:9'],['1:1','Quadrat']],p.aspect)}`;
+  if(f=='sprechen')h+=`<label>Was soll gesagt werden?</label><textarea id="t_text" placeholder="Text eingeben …">${esc(p.text||'')}</textarea><label>Stimme</label>${voiceSel('t_voice',p.voice)}${fileF('t_audio','…oder eigene Audiodatei (statt Text)','audio/*',p.audio_file)}`;
+  if(f=='text')h+=`<label>Text</label><textarea id="t_text" style="min-height:160px" placeholder="Was soll gesprochen werden?">${esc(p.text||'')}</textarea>`;
+  if(f=='voice')h+=`<label>Stimme</label>${voiceSel('t_voice',p.voice)}<label>Sprechtempo: <b id="spv">${p.speed}</b>×</label><input type="range" id="t_speed" min="0.8" max="1.3" step="0.05" value="${p.speed}" oninput="spv.textContent=this.value" style="width:100%">`;
+  if(f=='engine')h+=`<label>Lippensync</label>${sel('t_engine',[['schnell','Schnell (LatentSync) – für echte Gesichter'],['qualitaet','Qualität (InfiniteTalk) – auch Figuren/Puppen, langsamer']],p.engine)}`;
+  if(f=='quality')h+=`<div class="expert"><label>Qualität</label>${sel('t_q',[['schnell','Normal'],['standard','Genauer (langsamer)']],p.quality)}</div>`;
+  if(f=='besser')h+=`<label class="check"><input type="checkbox" id="t_up" ${p.hochskalieren?'checked':''}> 🔍 Schärfer: auf 1080p hochrechnen</label><label>Flüssiger</label>${sel('t_rm',[['1','Nein'],['2','2× mehr Bilder pro Sekunde'],['3','3× (Zeitlupen-tauglich)']],String(p.rife_mult))}`;
+  if(f=='subart')h+=`<label>Untertitel</label>${sel('t_art',[['einbrennen','Groß ins Video (TikTok-Stil) + .srt-Datei'],['datei','Nur als .srt-Datei']],p.art)}`;
+  if(f=='anzahl')h+=`<label>Wie viele Varianten?</label>${num('t_anz',p.anzahl,1,8)}`;
+  if(f=='face_fix'&&S.engines.pulid)h+=`<label class="check"><input type="checkbox" id="t_ff" ${p.face_fix?'checked':''}> 🙂 Gesicht genau übernehmen (für echte Gesichter – PuLID)</label>`;
+  if(f=='sprache')h+=`<label>Sprache</label>${sel('t_spr',[['de','Deutsch'],['en','Englisch'],['auto','Automatisch erkennen']],p.sprache)}`;
+  if(f=='sfxp')h+=`<label>Welche Geräusche? (optional)</label>${inp('t_sfxp',fx.sfx_prompt||'','z. B. Schritte, Regen, Vögel')}`;
+  if(f=='musik')h+=`<label>Musik</label>${sel('t_music',[['zufall','Zufällig aus meinem Musik-Ordner']].concat(S.music.map(x=>[x,x])),fx.music)}<div class="hint">Eigene Musik: unter Einstellungen hochladen.</div><label>Lautstärke</label><input type="range" id="t_mv" min="0.05" max="0.6" step="0.01" value="${fx.music_vol||S.settings.music_vol||0.22}" style="width:100%">`;
+  if(f=='finish')h+=`<label>Wofür ist das Video?</label><div class="chips">${Object.entries(S.presets).map(([k,n])=>`<div class="chip${fx.preset==k?' on':''}" onclick="tsync();T.p.fx.preset='${k}';renderTool()">${n}</div>`).join('')}</div>
+   <label>Hintergrundmusik</label>${sel('t_music',[['aus','Keine'],['zufall','Zufällig aus meinem Musik-Ordner']].concat(S.music.map(x=>[x,x])),fx.music)}
+   ${S.engines.mmaudio?`<label class="check"><input type="checkbox" id="t_sfx" ${fx.sfx?'checked':''}> 🔊 Soundeffekte automatisch</label>`:''}
+   <label class="check"><input type="checkbox" id="t_intro" ${fx.intro?'checked':''}> Intro-Karte</label><label class="check"><input type="checkbox" id="t_outro" ${fx.outro?'checked':''}> Outro-Karte</label>
+   <label class="check"><input type="checkbox" id="t_wm" ${fx.watermark?'checked':''}> Wasserzeichen / Logo</label>`;
+  if(f=='klon')h+=`<label>Name der Stimme</label>${inp('t_kname',p.kname||'','z. B. Meine Stimme')}${fileF('t_klon','Aufnahme (5–20 Sekunden, nur eine Person, ohne Musik)','audio/*',p.klon)}<div class="hint">Kommerziell nutzbar (Chatterbox). Danach steht die Stimme überall in der Stimmen-Auswahl.</div>`;
+ }
+ if(isV)h+=`<div class="expert"><h4>Experten-Einstellungen</h4><div class="row"><div><label>Export-Format</label>${sel('t_preset',Object.entries(S.presets),fx.preset)}</div><div><label>Seed (leer = zufällig)</label>${inp('t_seed',p.seed||'')}</div></div>
+  ${T.k!='video_besser'?`<div class="row"><div><label>Flüssiger (RIFE)</label>${sel('t_rife',[['1','Aus'],['2','2×'],['3','3×']],String(p.opts.rife))}</div><div><label class="check" style="margin-top:34px"><input type="checkbox" id="t_oup" ${p.opts.upscale?'checked':''}> Auf 1080p hochrechnen</label></div></div>`:''}</div>`;
+ const ok=toolNeeds(T.k);
+ $('#view').innerHTML=`<h2>${t.ic} ${t.n}</h2><div class="hint" style="margin:-10px 0 14px">${t.d}</div><div class="card">${ok?h:'<div class="err">Dieses Werkzeug ist auf diesem PC noch nicht installiert.</div>'}</div>
+  <div class="nav"><button class="btn" onclick="T=null;location.hash='';vStart()">← Zurück zum Start</button>${ok?`<button class="btn big" id="gobtn" onclick="toolGo()">${T.k=='klonen'?'🧬 Stimme anlegen':'▶ Jetzt starten'}</button>`:''}</div>`;
+ const on=(id,k)=>{const e=document.getElementById(id);if(e)e.onchange=async ev=>{T.p[k]=await readFile(ev.target)}};
+ on('t_bild','bild');on('t_endbild','endbild');on('t_video','video');on('t_datei','datei');on('t_stilbild','stilbild');on('t_audio','audio_file');on('t_klon','klon')}
+function tsync(){if(!T)return;const p=T.p,fx=p.fx;setIf(p,'beschreibung',v('t_besch'));setIf(p,'idee',v('t_idee'));const s=v('t_sek');if(s!==undefined)p.sekunden=+s;const m=v('t_maxs');if(m!==undefined)p.max_seconds=+m;
+ setIf(p,'aspect',v('t_aspect'));setIf(p,'text',v('t_text'));setIf(p,'voice',v('t_voice'));const sp=v('t_speed');if(sp!==undefined)p.speed=+sp;setIf(p,'engine',v('t_engine'));setIf(p,'quality',v('t_q'));
+ setIf(p,'hochskalieren',v('t_up'));const rm=v('t_rm');if(rm!==undefined)p.rife_mult=+rm;setIf(p,'art',v('t_art'));const a=v('t_anz');if(a!==undefined)p.anzahl=+a;setIf(p,'face_fix',v('t_ff'));setIf(p,'sprache',v('t_spr'));
+ setIf(p,'kname',v('t_kname'));setIf(p,'seed',v('t_seed'));setIf(fx,'sfx_prompt',v('t_sfxp'));setIf(fx,'music',v('t_music'));const mv=v('t_mv');if(mv!==undefined)fx.music_vol=+mv;setIf(fx,'sfx',v('t_sfx'));
+ setIf(fx,'intro',v('t_intro'));setIf(fx,'outro',v('t_outro'));setIf(fx,'watermark',v('t_wm'));setIf(fx,'preset',v('t_preset'));const r=v('t_rife');if(r!==undefined)p.opts.rife=+r;setIf(p.opts,'upscale',v('t_oup'))}
+async function toolGo(){tsync();const t=TOOLS[T.k],p=JSON.parse(JSON.stringify(T.p)),b=$('#gobtn');
+ const need={bild:'Bitte ein Bild wählen.',video:'Bitte ein Video wählen.',datei:'Bitte eine Datei wählen.'};for(const k in need)if(t.f.includes(k)&&!p[k])return alert(need[k]);
+ if(t.f.includes('sprechen')&&!p.audio_file&&!(p.text||'').trim())return alert('Bitte Text eingeben oder eine Audiodatei wählen.');
+ if(T.k=='text_video'&&!(p.idee||'').trim())return alert('Bitte beschreiben, was zu sehen sein soll.');
+ if((T.k=='sprache')&&!(p.text||'').trim())return alert('Bitte Text eingeben.');
+ if(T.k=='geraeusch'&&!(p.beschreibung||'').trim())return alert('Bitte das Geräusch beschreiben.');
+ b.disabled=true;b.textContent='Wird gestartet…';
+ try{if(T.k=='klonen'){if(!p.klon)throw new Error('Bitte eine Aufnahme wählen.');const r=await api('/api/voice_clone',{audio:p.klon,name:p.kname||'Meine Stimme'});await loadStatus();alert('Stimme angelegt ✔ – sie steht jetzt in jeder Stimmen-Auswahl.');T=null;location.hash='';return vStart()}
+  p.aktion=t.a||T.k;p.title=p.title||t.n;await api('/api/jobs',{mode:'werkzeug',params:p});refreshJobs();b.textContent='✔ Gestartet!';setTimeout(()=>{T=null;location.hash='';vStart()},900)}
+ catch(e){alert(e.message);b.disabled=false;b.textContent='▶ Jetzt starten'}}
+const jobIc=j=>j.mode=='werkzeug'?(TOOLS[j.aktion]?.ic||'🧰'):(MODES[j.mode]?.ic||'');
+async function api(u,b){const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+const fileURL=p=>'/api/file?p='+encodeURIComponent(p);
+function readFile(inp){return new Promise(res=>{const f=inp.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f)})}
+function fmt(s){s=Math.round(s||0);return s<90?s+' Sek.':Math.round(s/60)+' Min.'}
+function go(v){document.querySelectorAll('header nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));({start:vStart,projekte:vProj,figuren:vFig,einst:vEinst})[v]()}
+async function loadStatus(){try{S=await api('/api/status');$('#d_comfy').className='dot'+(S.comfy?' ok':'');$('#d_vs').className='dot'+(S.voicestudio||S.engines.chatterbox?' ok':'');$('#d_llm').className='dot'+(S.llm?' ok':'')}catch(e){}}
+/* ---------- Start ---------- */
+function vStart(){W=null;T=null;const tile=(on,ic,n,d,dis)=>`<div class="tile${dis?' off':''}" onclick="${on}"><div class="ic">${ic}</div><b>${n}</b><span>${d}</span></div>`;
+ $('#view').innerHTML='<h2>Was willst du machen?</h2>'+GROUPS.map(([g,gn])=>`<h3 class="grp">${gn}</h3><div class="tiles">`+(g=='erstellen'?Object.entries(MODES).map(([k,m])=>tile(`startMode('${k}')`,m.ic,m.n,m.d)).join(''):'')+
+ Object.entries(TOOLS).filter(([k,t])=>t.g==g).map(([k,t])=>tile(`startTool('${k}')`,t.ic,t.n,t.d,!toolNeeds(k))).join('')+'</div>').join('')}
+function defaults(mode){const s=S.settings||{};return {title:'',idee:'',style:s.default_style||'Comic',figuren:[],voice:s.default_voice||'',speed:1,aspect:mode=='erklaer'?'16:9':'9:16',
+ ton:mode=='tiktok'?'trocken-dokumentarisch, witzig':'witzig',n_bilder:10,sekunden:45,n_zeilen:6,n_szenen:4,anzahl:4,lipsync:'infinitetalk',quality:'schnell',face_fix:false,
+ fx:{preset:mode=='erklaer'?'youtube':(s.default_preset||'tiktok'),music:'aus',sfx:false,intro:false,outro:false,watermark:!!(s.watermark_text||s.watermark_logo)},
+ opts:{subs:['tiktok','kurzfilm','erklaer'].includes(mode)?'einbrennen':'aus',rife:1,upscale:false,capcut:false},keep_audio:true,max_seconds:10,animation:mode=='kurzfilm'?'wan':'kenburns'}}
+function startMode(mode,params,step){W={mode,step:step||1,p:Object.assign(defaults(mode),params||{})};render()}
+function render(){const m=MODES[W.mode];const names=['1 · Idee & Text','2 · Stil & Figuren','3 · Erstellen'];
+ $('#view').innerHTML=`<h2>${m.ic} ${m.n}</h2><div class="steps">${names.map((n,i)=>`<div class="${W.step==i+1?'on':W.step>i+1?'done':''}" onclick="sync();W.step=${i+1};render()">${n}</div>`).join('')}</div>
+ <div class="card" id="stepbox">${[step1,step2,step3][W.step-1]()}</div>
+ <div class="nav"><button class="btn" onclick="sync();${W.step==1?'vStart()':'W.step--;render()'}">← ${W.step==1?'Zurück zum Start':'Zurück'}</button>
+ ${W.step<3?`<button class="btn big" onclick="sync();W.step++;render()">Weiter →</button>`:`<button class="btn big" id="gobtn" onclick="create()">🎬 Jetzt erstellen</button>`}</div>`;
+ afterRender()}
+const P=()=>W.p;
+function sel(id,opts,val){return `<select id="${id}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}"${v==val?' selected':''}>${esc(t)}</option>`}).join('')}</select>`}
+function inp(id,val,ph){return `<input type="text" id="${id}" value="${esc(val)}" placeholder="${esc(ph||'')}">`}
+function num(id,val,min,max){return `<input type="number" id="${id}" value="${val}" min="${min}" max="${max}">`}
+/* Schritt 1 */
+function step1(){const p=P(),m=W.mode;let h='';
+ if(m=='bewegung'){return `<label>Dein Bewegungs-Video (z. B. Tanz vom Handy)</label><input type="file" id="f_video" accept="video/*">${p.video?'<div class="hint okc">✔ Video gewählt</div>':''}
+  <label>Wer soll sich bewegen? Eigenes Bild (optional – sonst Figur aus Schritt 2)</label><input type="file" id="f_image" accept="image/*">${p.image?'<div class="hint okc">✔ Bild gewählt</div>':''}
+  <label>Was soll passieren? (optional)</label>${inp('i_motion',p.motion||'','z. B. tanzt fröhlich')}<div class="row"><div><label>Max. Länge (Sekunden)</label>${num('i_maxs',p.max_seconds,3,30)}</div></div>`}
+ if(m=='batch'){return `<label>Welche Art Video?</label>${sel('i_bmode',[['tiktok','TikTok 60 Sekunden'],['puppen','Uwe & Horst'],['erklaer','Erklärvideo'],['kurzfilm','Kurzfilm'],['bilder','Bilder']],p.bmode||'tiktok')}
+  <label>Deine Ideen – eine pro Zeile</label><textarea id="i_ideen" style="min-height:200px" placeholder="Warum Katzen Montage hassen&#10;Die Geschichte des Toasters&#10;...">${esc(p.ideen||'')}</textarea><div class="hint">Jede Zeile wird ein eigenes Video. Der Skript-Assistent schreibt alles selbst.</div>`}
+ h+=`<label>Worum geht's? Deine Idee in einem Satz</label><textarea id="i_idee" placeholder="z. B. Warum Socken in der Waschmaschine verschwinden">${esc(p.idee)}</textarea>`;
+ const n={tiktok:['n_bilder','Bilder',6,16],puppen:['n_zeilen','Sätze',2,16],kurzfilm:['n_szenen','Szenen',2,10],erklaer:['n_bilder','Abschnitte',2,10],bilder:['anzahl','Bilder',1,24]}[m];
+ h+=`<div class="row">${m!='bilder'?`<div><label>Tonfall</label>${sel('i_ton',['witzig','trocken-dokumentarisch, witzig','spannend','lehrreich','frech','herzlich'],p.ton)}</div>`:''}
+  <div><label>Anzahl ${n[1]}</label>${num('i_n',p[n[0]],n[2],n[3])}</div>${m=='tiktok'?`<div><label>Sprechzeit (Sek.)</label>${num('i_sek',p.sekunden,20,60)}</div>`:''}</div>
+  <div style="margin-top:14px"><button class="btn magic" id="assist" onclick="assist()">✨ Skript schreiben lassen</button> <span class="hint">oder selbst schreiben – oder leer lassen, dann schreibt die KI beim Erstellen</span></div><div id="scr">${scriptEditor()}</div>`;
+ return h}
+function scriptEditor(){const p=P(),m=W.mode;
+ if(m=='puppen'){const L=p.lines||[];if(!L.length)return '';return '<label>Dialog</label>'+L.map((l,i)=>`<div class="item row"><div style="flex:0 0 110px">${sel('l_s'+i,[['left','Uwe'],['right','Horst']],l.side)}</div><div style="flex:5">${inp('l_t'+i,l.text)}</div><button class="btn sm" style="flex:0" onclick="sync();P().lines.splice(${i},1);render()">✕</button></div>`).join('')+`<button class="btn sm" onclick="sync();P().lines.push({side:P().lines.length%2?'right':'left',text:''});render()">+ Satz</button>`}
+ if(m=='tiktok'){const s=p.script;if(!s)return '';return `<div class="row"><div><label>Titel</label>${inp('s_tit',s.titel)}</div><div><label>Hook (erster Satz)</label>${inp('s_hook',s.hook)}</div></div><label>Abschnitte (Text · Bild · Einblendung)</label>`+
+  (s.abschnitte||[]).map((a,i)=>`<div class="item"><textarea id="a_t${i}" style="min-height:50px">${esc(a.text)}</textarea><div class="row"><div><input type="text" id="a_b${i}" value="${esc(a.bild)}" placeholder="Bild (englisch)"></div><div style="flex:0 0 32%"><input type="text" id="a_e${i}" value="${esc(a.einblendung)}" placeholder="Einblendung"></div></div></div>`).join('')}
+ if(m=='kurzfilm'){const S2=p.scenes||[];if(!S2.length)return '';return '<label>Szenen</label>'+S2.map((s,i)=>`<div class="item"><textarea id="k_t${i}" style="min-height:50px" placeholder="Sprechertext">${esc(s.text)}</textarea><div class="row"><div>${inp('k_b'+i,s.image_prompt,'Bild (englisch)')}</div><div>${inp('k_m'+i,s.motion,'Bewegung (englisch)')}</div></div><div class="hint">Eigenes Bild statt KI-Bild: <input type="file" id="k_f${i}" accept="image/*"> ${s.image?'✔':''}</div></div>`).join('')}
+ if(m=='erklaer'){if(!p.text&&!(p.bild_prompts||[]).length)return '';return `<label>Erklärtext (Absätze mit Leerzeile trennen – jeder Absatz bekommt ein Bild)</label><textarea id="e_text" style="min-height:220px">${esc(p.text)}</textarea><label>Bild-Ideen (eine pro Zeile, englisch)</label><textarea id="e_bp">${esc((p.bild_prompts||[]).join('\n'))}</textarea>
+  <div class="hint">Eigene Bilder statt KI-Bilder: <input type="file" id="e_imgs" accept="image/*" multiple> ${(p.images||[]).length?'✔ '+p.images.length+' Bilder':''}</div>`}
+ if(m=='bilder'){return `<label>Bildbeschreibungen (eine pro Zeile – leer lassen, dann erfindet die KI sie)</label><textarea id="b_pr">${esc(p.prompts||'')}</textarea><label>Text aufs Bild (optional)</label>${inp('b_text',p.text||'')}`}
+ return ''}
+/* Schritt 2 */
+function voiceSel(id,val){const vs=S.voices||[];return `<div class="row" style="align-items:center"><div style="flex:5">${sel(id,[['','Automatisch (Standardstimme)']].concat(vs.map(v=>[v[1],v[0]])),val)}</div><button class="btn sm" style="flex:0" onclick="preview('${id}')">▶ Anhören</button></div>`}
+function step2(){const p=P(),m=W.mode,M=MODES[m];let h='';
+ if(m=='batch')return `<div class="hint">Für alle Videos gelten die gleichen Einstellungen.</div><label>Stil</label>${sel('i_style',S.styles,p.style)}<label>Figuren</label>${figChips()}<label>Stimme</label>${voiceSel('i_voice',p.voice)}`;
+ if(M.style)h+=`<label>Bild-Stil</label><div class="chips">${S.styles.map(s=>`<div class="chip${p.style==s?' on':''}" onclick="sync();P().style='${s}';render()">${{Comic:'💥',Anime:'🌸',Realistisch:'📷','Pixar-artig':'🧒',Puppen:'🧸'}[s]||'🎨'} ${s}</div>`).join('')}</div>`;
+ if(M.figs||m=='bewegung'){h+=`<label>Figuren aus deiner Bibliothek ${S.ipadapter?'<span class="tag">Figuren bleiben gleich (IPAdapter)</span>':''}</label>${figChips()}`;
+  h+=S.engines.pulid?`<label class="check"><input type="checkbox" id="i_ff" ${p.face_fix?'checked':''}> 🙂 Gesicht fixieren (für echte Gesichter – PuLID)</label>`:'';}
+ if(M.aspect)h+=`<label>Format</label>${sel('i_aspect',[['9:16','Hochkant 9:16 (TikTok, Reels, Shorts)'],['16:9','Quer 16:9 (YouTube)'],['1:1','Quadrat 1:1']].filter(x=>m=='bilder'||x[0]!='1:1'),p.aspect)}`;
+ if(M.voice)h+=`<label>Stimme</label>${voiceSel('i_voice',p.voice)}<div class="hint">„kommerziell nutzbar“ = Chatterbox (MIT). VoiceStudio-Stimmen nur privat/nicht-kommerziell.</div>`;
+ if(m=='puppen'){const fl=(S.figuren.find(f=>f.name=='Uwe')||{}).voice,fr=(S.figuren.find(f=>f.name=='Horst')||{}).voice;
+  h+=`<label>Stimme Uwe (links)</label>${voiceSel('i_vl',p.voice_left||fl||'')}<label>Stimme Horst (rechts)</label>${voiceSel('i_vr',p.voice_right||fr||'')}`}
+ if(m=='puppen'||m=='kurzfilm')h+=`<label>Lippensync</label>${sel('i_lip',[['infinitetalk','Qualität (InfiniteTalk) – schön, aber langsam']].concat(S.engines.latentsync?[['latentsync','Schnell (LatentSync) – für echte Gesichter']]:[]),p.lipsync)}${S.engines.latentsync?'<div class="hint">Bei Puppen ohne erkennbares Gesicht wird automatisch „Qualität“ genommen.</div>':''}`;
+ if(M.voice||m=='puppen')h+=`<label>Sprechtempo: <b id="spv">${p.speed}</b>×</label><input type="range" id="i_speed" min="0.8" max="1.3" step="0.05" value="${p.speed}" oninput="spv.textContent=this.value" style="width:100%">`;
+ if(m=='kurzfilm')h+=`<label>Bilder bewegen</label>${sel('i_anim',[['wan','Echte Bewegung (KI-Video, langsamer)'],['kenburns','Kamerafahrt (schnell)']],p.animation)}`;
+ if(m=='erklaer')h+=`<label>Bilder bewegen</label>${sel('i_anim',[['kenburns','Kamerafahrt (schnell)'],['wan','Echte Bewegung (KI-Video, langsam)']],p.animation)}`;
+ if(m=='tiktok')h+=`<label class="check"><input type="checkbox" id="i_ov" ${p.overlays!==false?'checked':''}> Einblendungen oben im Bild</label>`;
+ return h||'<div class="hint">Hier gibt es nichts einzustellen – weiter!</div>'}
+function figChips(){const p=P();if(!S.figuren.length)return '<div class="hint">Noch keine Figuren – lege welche unter „Figuren“ an.</div>';
+ return '<div class="chips">'+S.figuren.map(f=>`<div class="chip${p.figuren.includes(f.id)?' on':''}" onclick="sync();togFig('${f.id}')">${f.bild?`<img src="${fileURL(f.bild)}">`:'👤'} ${esc(f.name)}</div>`).join('')+'</div>'}
+function togFig(id){const a=P().figuren,i=a.indexOf(id);if(W.mode=='bewegung'){P().figuren=i<0?[id]:[]}else{i<0?a.push(id):a.splice(i,1)}render()}
+/* Schritt 3 */
+function step3(){const p=P(),m=W.mode,fx=p.fx,o=p.opts,video=m!='bilder';let h=`<label>Titel (optional)</label>${inp('i_title',p.title,'wird sonst aus der Idee gemacht')}`;
+ if(video){h+=`<label>Wofür ist das Video?</label><div class="chips">${Object.entries(S.presets).map(([k,n])=>`<div class="chip${fx.preset==k?' on':''}" onclick="sync();P().fx.preset='${k}';render()">${n}</div>`).join('')}</div>
+  <div class="row"><div><label>Hintergrundmusik</label>${sel('x_music',[['aus','Keine'],['zufall','Zufällig aus meinem Musik-Ordner']].concat(S.music.map(x=>[x,x])),fx.music)}<div class="hint">Musik wird automatisch leiser, wenn gesprochen wird.</div></div>
+  <div><label>Untertitel</label>${sel('o_subs',[['einbrennen','Ja, ins Video'],['srt','Nur als Datei (.srt)'],['aus','Keine']],o.subs)}</div></div>
+  ${S.engines.mmaudio?`<label class="check"><input type="checkbox" id="x_sfx" ${fx.sfx?'checked':''}> 🔊 Soundeffekte automatisch (KI hört das Bild)</label>`:''}
+  <label class="check"><input type="checkbox" id="x_intro" ${fx.intro?'checked':''}> Intro-Karte (${esc(S.settings.intro_text||'Titel')})</label>
+  <label class="check"><input type="checkbox" id="x_outro" ${fx.outro?'checked':''}> Outro-Karte („${esc(S.settings.outro_text||'')}“)</label>
+  <label class="check"><input type="checkbox" id="x_wm" ${fx.watermark?'checked':''}> Wasserzeichen / Logo ${S.settings.watermark_text||S.settings.watermark_logo?'':'<span class="hint">(unter Einstellungen festlegen)</span>'}</label>`}
+ if(m=='puppen'||m=='bewegung')h+=`<label>Qualität</label>${sel('i_q',[['schnell','Schnell'],['standard','Beste Qualität (dauert länger)']],p.quality)}`;
+ if(m=='bewegung')h+=`<label class="check"><input type="checkbox" id="i_ka" ${p.keep_audio?'checked':''}> Ton aus dem Video behalten</label>`;
+ h+=`<div class="expert"><h4>Experten-Einstellungen</h4><div class="row"><div><label>Seed (leer = zufällig)</label>${inp('i_seed',p.seed||'')}</div>
+  ${video?`<div><label>Flüssiger (RIFE)</label>${sel('o_rife',[['1','Aus'],['2','2× Bilder'],['3','3× Bilder']],String(o.rife))}</div>`:''}</div>
+  ${video?`<label class="check"><input type="checkbox" id="o_up" ${o.upscale?'checked':''}> Auf 1080p hochrechnen (Original-Export)</label><label class="check"><input type="checkbox" id="o_cc" ${o.capcut?'checked':''}> CapCut-Projekt anlegen</label>
+  <label>Musik-Lautstärke</label><input type="range" id="x_mv" min="0.05" max="0.6" step="0.01" value="${fx.music_vol||S.settings.music_vol||0.22}" style="width:100%">
+  <label>Soundeffekt-Beschreibung (englisch, optional)</label>${inp('x_sfxp',fx.sfx_prompt||'')}`:''}</div>
+  <div class="hint" style="margin-top:16px">⏱️ Das Video erscheint rechts bei „Aufträge“. Du kannst das Fenster offen lassen oder schließen – es läuft weiter.</div>`;
+ return h}
+/* Formular -> Daten */
+function v(id){const e=document.getElementById(id);return e?(e.type=='checkbox'?e.checked:e.value):undefined}
+function setIf(o,k,val){if(val!==undefined)o[k]=val}
+function sync(){if(!W)return;const p=P(),m=W.mode;
+ setIf(p,'idee',v('i_idee'));setIf(p,'ton',v('i_ton'));setIf(p,'sekunden',v('i_sek'));const nk={tiktok:'n_bilder',puppen:'n_zeilen',kurzfilm:'n_szenen',erklaer:'n_bilder',bilder:'anzahl'}[m];if(nk)setIf(p,nk,v('i_n'));
+ setIf(p,'motion',v('i_motion'));setIf(p,'max_seconds',v('i_maxs'));setIf(p,'ideen',v('i_ideen'));setIf(p,'bmode',v('i_bmode'));
+ if(m=='puppen'&&p.lines)p.lines.forEach((l,i)=>{setIf(l,'side',v('l_s'+i));setIf(l,'text',v('l_t'+i))});
+ if(m=='tiktok'&&p.script){const s=p.script;setIf(s,'titel',v('s_tit'));setIf(s,'hook',v('s_hook'));(s.abschnitte||[]).forEach((a,i)=>{setIf(a,'text',v('a_t'+i));setIf(a,'bild',v('a_b'+i));setIf(a,'einblendung',v('a_e'+i))})}
+ if(m=='kurzfilm'&&p.scenes)p.scenes.forEach((s,i)=>{setIf(s,'text',v('k_t'+i));setIf(s,'image_prompt',v('k_b'+i));setIf(s,'motion',v('k_m'+i))});
+ if(m=='erklaer'){setIf(p,'text',v('e_text'));const bp=v('e_bp');if(bp!==undefined)p.bild_prompts=bp.split('\n').filter(x=>x.trim())}
+ if(m=='bilder'){setIf(p,'prompts',v('b_pr'));setIf(p,'text',v('b_text'))}
+ setIf(p,'style',v('i_style'));setIf(p,'face_fix',v('i_ff'));setIf(p,'aspect',v('i_aspect'));setIf(p,'voice',v('i_voice'));setIf(p,'voice_left',v('i_vl'));setIf(p,'voice_right',v('i_vr'));
+ setIf(p,'lipsync',v('i_lip'));const sp=v('i_speed');if(sp!==undefined)p.speed=+sp;setIf(p,'animation',v('i_anim'));setIf(p,'overlays',v('i_ov'));
+ setIf(p,'title',v('i_title'));setIf(p,'quality',v('i_q'));setIf(p,'keep_audio',v('i_ka'));setIf(p,'seed',v('i_seed'));
+ const fx=p.fx,o=p.opts;setIf(fx,'music',v('x_music'));setIf(fx,'sfx',v('x_sfx'));setIf(fx,'intro',v('x_intro'));setIf(fx,'outro',v('x_outro'));setIf(fx,'watermark',v('x_wm'));
+ const mv=v('x_mv');if(mv!==undefined)fx.music_vol=+mv;setIf(fx,'sfx_prompt',v('x_sfxp'));setIf(o,'subs',v('o_subs'));const r=v('o_rife');if(r!==undefined)o.rife=+r;setIf(o,'upscale',v('o_up'));setIf(o,'capcut',v('o_cc'))}
+function afterRender(){const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onchange=fn};
+ on('f_video',async e=>{P().video=await readFile(e.target)});on('f_image',async e=>{P().image=await readFile(e.target)});
+ (P().scenes||[]).forEach((s,i)=>on('k_f'+i,async e=>{s.image=await readFile(e.target)}));
+ on('e_imgs',async e=>{const fs=[...e.target.files];P().images=await Promise.all(fs.map(f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)})))})}
+async function assist(){sync();const p=P(),m=W.mode;if(!p.idee.trim())return alert('Bitte erst eine Idee eingeben.');const b=$('#assist');b.disabled=true;b.textContent='✨ Die KI schreibt… (ca. 30 Sek.)';
+ try{const nk={tiktok:'n_bilder',puppen:'n_zeilen',kurzfilm:'n_szenen',erklaer:'n_bilder',bilder:'anzahl'}[m];
+  const r=await api('/api/assist',{mode:m,idee:p.idee,n:p[nk],ton:p.ton,sekunden:p.sekunden,figuren:p.figuren,stil:p.style});
+  if(m=='puppen')p.lines=r.lines;if(m=='tiktok'){p.script=r;if(!p.title)p.title=r.titel}if(m=='kurzfilm'){p.scenes=(r.szenen||[]).map(s=>({text:s.text,image_prompt:s.bild,motion:s.bewegung}));if(!p.title)p.title=r.titel}
+  if(m=='erklaer'){p.text=(r.absaetze||[]).map(a=>a.text).join('\n\n');p.bild_prompts=(r.absaetze||[]).map(a=>a.bild);if(!p.title)p.title=r.titel}if(m=='bilder')p.prompts=(r.bilder||[]).join('\n');render()}
+ catch(e){alert('Skript-Assistent: '+e.message);b.disabled=false;b.textContent='✨ Skript schreiben lassen'}}
+async function preview(id){const voice=v(id);const b=event.target;b.disabled=true;b.textContent='⏳';try{const r=await api('/api/voice_preview',{voice,speed:P?(W?P().speed:1):1});new Audio(r.url).play()}catch(e){alert('Vorschau: '+e.message)}b.disabled=false;b.textContent='▶ Anhören'}
+async function create(){sync();const p=JSON.parse(JSON.stringify(P())),m=W.mode;const b=$('#gobtn');b.disabled=true;b.textContent='Wird gestartet…';
+ try{if(m=='batch'){const mode=p.bmode||'tiktok';delete p.ideen;const r=await api('/api/batch',{mode,ideen:P().ideen||'',params:p});alert(r.ids.length+' Videos in der Warteschlange.')}
+  else{if(m=='bewegung'&&!p.video)throw new Error('Bitte ein Bewegungs-Video wählen.');if(m=='tiktok'&&p.script)p.script.titel=p.script.titel||p.title;await api('/api/jobs',{mode:m,params:p})}
+  refreshJobs();b.textContent='✔ Gestartet!';setTimeout(vStart,900)}catch(e){alert(e.message);b.disabled=false;b.textContent='🎬 Jetzt erstellen'}}
+/* ---------- Aufträge ---------- */
+async function refreshJobs(){try{const js=await api('/api/jobs');const act=js.filter(j=>['läuft','wartet'].includes(j.status)),done=js.filter(j=>!['läuft','wartet'].includes(j.status)).slice(0,6);
+ $('#jobs').innerHTML=(act.concat(done).map(j=>{let s='';if(j.status=='läuft')s=`<div class="bar"><i style="width:${Math.round((j.progress||0)*100)}%"></i></div><button class="btn sm" style="float:right" onclick="if(confirm('Auftrag wirklich abbrechen?'))jobAct('${j.id}','cancel')">⏹ Abbrechen</button><div class="st">${esc(j.step||'')}${j.step_seit>90?' <i>(seit '+fmt(j.step_seit)+' – arbeitet noch)</i>':''}</div><div class="st">noch ca. ${fmt(j.remaining)}</div>`;
+  else if(j.status=='wartet')s=`<div class="st">${j.wartet_auf?'⏳ Wartet auf: '+esc(j.wartet_auf)+', noch ca. '+fmt(j.wartet_sek):'In der Warteschlange'} · eigener Auftrag dauert ca. ${fmt(j.eta)}</div><button class="btn sm" onclick="jobAct('${j.id}','cancel')">Abbrechen</button>`;
+  else if(j.status=='fertig')s=`<div class="st okc">✔ Fertig</div><button class="btn sm" onclick="showJob('${j.id}')">▶ Ansehen</button>`;
+  else if(j.status=='abgebrochen')s='<div class="st">Abgebrochen</div>';
+  else s=`<div class="st err">${esc(j.status)}: ${esc((j.step||'').slice(0,140))}</div>`;
+  return `<div class="job"><b>${jobIc(j)} ${esc(j.title||j.mode_name)}</b>${s}</div>`}).join(''))||'<div class="st">Noch nichts in Arbeit.</div>'}catch(e){}}
+async function jobAct(id,a){await api(`/api/jobs/${id}/${a}`,{});refreshJobs();if(document.querySelector('nav button.on').dataset.v=='projekte')vProj()}
+async function showJob(id){const j=await api('/api/jobs/'+id);let h=`<h3>${esc(j.title)}</h3>`;
+ if(j.kind=='audio'&&j.output)h+=`<audio src="/api/video/${id}" controls autoplay style="width:100%"></audio>`;else if(j.kind=='text')h+=`<pre style="white-space:pre-wrap;max-height:55vh;overflow:auto;background:#0e1222;padding:12px;border-radius:10px">${esc(j.text||'')}</pre>`;else if(j.images&&j.images.length>1)h+='<div class="figs">'+j.images.map(x=>`<a href="${fileURL(x)}" target="_blank"><img src="${fileURL(x)}" style="width:100%;border-radius:8px"></a>`).join('')+'</div>';
+ else if(j.images&&j.images.length==1)h+=`<a href="${fileURL(j.images[0])}" target="_blank"><img src="${fileURL(j.images[0])}" style="max-width:100%;max-height:62vh;border-radius:8px"></a>`;else if(j.output)h+=`<video src="/api/video/${id}" controls autoplay style="max-height:62vh"></video>`;
+ if(j.titel_vorschlag||j.hashtags)h+=`<div class="item"><b>Titel-Vorschlag:</b> ${esc(j.titel_vorschlag||'')}<br><b>Hashtags:</b> ${esc((j.hashtags||[]).join?j.hashtags.join(' '):j.hashtags)}</div>`;
+ if(j.cover)h+=`<div><b>Vorschaubild:</b><br><img src="${fileURL(j.cover)}" style="max-height:220px;border-radius:8px"></div>`;
+ h+=`<div class="nav"><button class="btn" onclick="api('/api/openfolder',{path:'${esc((j.output||j.folder||'').replace(/\\/g,'\\\\'))}'})">📂 Im Ordner zeigen</button><button class="btn" onclick="closeM()">Schließen</button></div>`;
+ $('#mbody').innerHTML=h;$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on');$('#mbody').innerHTML=''}
+/* ---------- Projekte ---------- */
+async function vProj(){W=null;const js=await api('/api/projects');$('#view').innerHTML=`<h2>📁 Meine Projekte</h2><div class="card"><table><tr><th>Projekt</th><th>Art</th><th>Status</th><th></th></tr>`+
+ js.map(j=>`<tr><td><b>${esc(j.title)}</b><div class="st">${new Date(j.created*1000).toLocaleString('de-DE')}</div></td><td>${jobIc(j)} ${esc(j.mode_name)}</td><td class="${j.status=='fertig'?'okc':j.status=='Fehler'?'err':''}">${esc(j.status)}</td>
+ <td>${j.status=='fertig'?`<button class="btn sm" onclick="showJob('${j.id}')">▶ Ansehen</button> `:''}<button class="btn sm" onclick="openProj('${j.id}')">✏️ Öffnen</button> <button class="btn sm" onclick="jobAct('${j.id}','duplicate')">⧉ Nochmal machen</button> ${j.status!='läuft'?`<button class="btn sm" onclick="if(confirm('Aus der Liste entfernen? (Video-Datei bleibt)'))jobAct('${j.id}','delete')">🗑</button>`:''}</td></tr>`).join('')+'</table></div>';window._proj=js}
+function openProj(id){const j=(window._proj||[]).find(x=>x.id==id);if(!j)return;go('start');const pp=JSON.parse(JSON.stringify(j.params));if(j.mode=='werkzeug'){const k=Object.keys(TOOLS).find(x=>(TOOLS[x].a||x)==pp.aktion&&(!TOOLS[x].a||x=='sfx'&&pp.fx&&pp.fx.sfx||x=='musik'))||pp.aktion;for(const f of ['bild','endbild','video','datei','stilbild','audio_file'])if(pp[f]&&!String(pp[f]).startsWith('file:'))delete pp[f];startTool(k,pp)}else startMode(j.mode,pp,1)}
+/* ---------- Figuren ---------- */
+async function vFig(){W=null;await loadStatus();$('#view').innerHTML=`<h2>🧑‍🎨 Figuren-Bibliothek</h2><div class="hint" style="margin-bottom:12px">Eine Figur = Name + Bild + kurze Beschreibung + Stimme. In jedem Modus kannst du sie anklicken – sie sieht dann in allen Bildern gleich aus.</div>
+ <button class="btn big" onclick="editFig()">+ Neue Figur</button><div class="figs" style="margin-top:16px">`+S.figuren.map(f=>`<div class="card fig">${f.bild?`<img src="${fileURL(f.bild)}">`:'<div style="height:190px;display:flex;align-items:center;justify-content:center;font-size:60px">👤</div>'}
+ <b style="display:block;margin:8px 0 2px">${esc(f.name)}</b><div class="st">${esc((f.prompt||'').slice(0,80))}</div><div style="margin-top:8px"><button class="btn sm" onclick="editFig('${f.id}')">Bearbeiten</button> <button class="btn sm" onclick="testFig('${f.id}')">🖼 Testbild</button> <button class="btn sm" onclick="startMode('tiktok',{figuren:['${f.id}']})">📱 Video</button></div></div>`).join('')+'</div>'}
+function editFig(id){const f=S.figuren.find(x=>x.id==id)||{};$('#mbody').innerHTML=`<h3>${id?'Figur bearbeiten':'Neue Figur'}</h3><label>Name</label>${inp('f_name',f.name||'','z. B. Kater Karl')}
+ <label>Bild (Foto, Zeichnung, Puppe …)</label><input type="file" id="f_img" accept="image/*">${f.bild?`<div><img src="${fileURL(f.bild)}" style="height:90px;border-radius:8px;margin-top:6px"></div>`:''}
+ <label>Aussehen in Worten (englisch, kurz)</label>${inp('f_prompt',f.prompt||'','e.g. chubby orange cat with green scarf')}
+ <label>Stimme</label>${voiceSel('f_voice',f.voice||'')}
+ <label>…oder eigene Stimme klonen: Audio 5–20 Sek. (kommerziell nutzbar, Chatterbox)</label><input type="file" id="f_clone" accept="audio/*" ${S.engines.chatterbox?'':'disabled'}>
+ <div class="nav">${id?`<button class="btn" onclick="if(confirm('Figur löschen?'))api('/api/figuren/${id}/delete',{}).then(()=>{closeM();vFig()})">🗑 Löschen</button>`:'<span></span>'}<span><button class="btn" onclick="closeM()">Abbrechen</button> <button class="btn big" onclick="saveFig('${id||''}')">Speichern</button></span></div>`;$('#modal').classList.add('on')}
+async function saveFig(id){const d={id:id||undefined,name:v('f_name'),prompt:v('f_prompt'),voice:v('f_voice')};if(!d.name)return alert('Bitte einen Namen eingeben');
+ const img=await readFile($('#f_img'));if(img)d.bild_upload=img;const au=await readFile($('#f_clone'));
+ try{if(au){const r=await api('/api/voice_clone',{audio:au,name:d.name});d.voice=r.voice}await api('/api/figuren',d);closeM();vFig()}catch(e){alert(e.message)}}
+async function testFig(id){const ff=S.engines.pulid&&confirm('Gesicht fixieren (PuLID) benutzen? Nur für echte Gesichter sinnvoll.\nOK = ja, Abbrechen = normal');await api('/api/figuren/testbild',{id,face_fix:ff});refreshJobs();alert('Testbilder werden gemalt – siehe „Aufträge“ rechts.')}
+/* ---------- Einstellungen ---------- */
+async function vEinst(){W=null;await loadStatus();const s=S.settings,e=S.engines;$('#view').innerHTML=`<h2>⚙️ Einstellungen</h2><div class="card">
+ <label>Musik-Ordner</label>${inp('s_md',s.music_dir)}<div class="hint">${S.music.length} Musikstücke gefunden.</div><label>Musik hinzufügen (mp3/wav)</label><input type="file" id="s_mu" accept="audio/*" multiple>
+ <label>Wasserzeichen-Text</label>${inp('s_wt',s.watermark_text||'','z. B. @meinkanal')}<label>Logo (PNG, optional)</label><input type="file" id="s_logo" accept="image/png">${s.watermark_logo?'<div class="hint okc">✔ Logo gesetzt</div>':''}
+ <div class="row"><div><label>Intro-Text (leer = Videotitel)</label>${inp('s_it',s.intro_text||'')}</div><div><label>Outro-Text</label>${inp('s_ot',s.outro_text||'')}</div></div>
+ <label>Hintergrund-Programme nach so vielen Minuten ohne Auftrag beenden (0 = nie)</label>${num('s_idle',s.backend_idle_min??15,0,240)}
+ <div class="row"><div><label>Standard-Stil</label>${sel('s_st',S.styles,s.default_style)}</div><div><label>Standard-Export</label>${sel('s_pr',Object.entries(S.presets),s.default_preset)}</div></div>
+ <label>Standard-Stimme</label>${voiceSel('s_vo',s.default_voice||'')}
+ <div class="nav"><span></span><button class="btn big" onclick="saveEinst()">Speichern</button></div></div>
+ <div class="card"><h3>Hintergrund-Programme</h3><div class="hint">Das Studio startet die Bilder-KI (ComfyUI), Stimmen und alle Werkzeuge selbst, wenn ein Auftrag sie braucht, und beendet sie danach wieder. Du musst nichts davon selbst öffnen.</div>
+ <div style="margin:10px 0">${S.comfy?'🟢':'⚪'} Bilder-KI ${S.comfy?'läuft':'schläft'} · ${S.voicestudio?'🟢':'⚪'} VoiceStudio ${S.voicestudio?'läuft':'schläft'}</div>
+ <button class="btn" onclick="api('/api/backends',{action:'start'}).then(()=>setTimeout(vEinst,4000))">▶ Jetzt vorwärmen</button> <button class="btn" onclick="api('/api/backends',{action:'stop'}).then(r=>{alert(r.stopped&&r.stopped.length?'Beendet – Grafikkarte ist frei.':'Nichts zu beenden (nur selbst gestartete Programme werden beendet).');vEinst()}).catch(e=>alert(e.message))">⏹ Beenden & Grafikkarte freigeben</button></div>
+ <div class="card"><h3>Zusatz-Werkzeuge</h3>${[['chatterbox','Chatterbox – Stimmen klonen (kommerziell nutzbar)'],['latentsync','LatentSync – schneller Lippensync'],['mmaudio','MMAudio – automatische Soundeffekte'],['pulid','PuLID – Gesicht fixieren']].map(([k,n])=>`<div>${e[k]?'✅':'⬜'} ${n}</div>`).join('')}
+ <div>${S.ipadapter?'✅':'⬜'} IPAdapter – Figuren bleiben gleich</div><div>${S.llm?'✅':'⬜'} Skript-Assistent (OmniRoute / Hermes)</div>
+ <div class="hint" style="margin-top:10px">Für Hermes: „mach ein Video über …“ – Hermes nutzt die lokale Schnittstelle http://127.0.0.1:7870/api/v1/make</div></div>`}
+async function saveEinst(){const d={music_dir:v('s_md'),watermark_text:v('s_wt'),intro_text:v('s_it'),outro_text:v('s_ot'),default_style:v('s_st'),default_preset:v('s_pr'),default_voice:v('s_vo'),backend_idle_min:+v('s_idle')};
+ const logo=await readFile($('#s_logo'));if(logo)d.watermark_logo_upload=logo;
+ try{await api('/api/settings',d);for(const f of $('#s_mu').files){const r=new FileReader();const du=await new Promise(res=>{r.onload=()=>res(r.result);r.readAsDataURL(f)});await api('/api/music_upload',{audio:du,name:f.name})}alert('Gespeichert ✔');vEinst()}catch(e){alert(e.message)}}
+/* ---------- Start ---------- */
+if(localStorage.ex){$('#exp').checked=true;document.body.classList.add('ex')}
+loadStatus().then(()=>{const h=new URLSearchParams(location.hash.slice(1));if(h.get('m')&&MODES[h.get('m')])startMode(h.get('m'),{},+(h.get('s')||1));else if(h.get('t')&&TOOLS[h.get('t')])startTool(h.get('t'));else if(h.get('v'))go(h.get('v'));else vStart()});refreshJobs();setInterval(refreshJobs,4000);setInterval(loadStatus,30000);
+</script></body></html>
