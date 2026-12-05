@@ -7,7 +7,7 @@ It also has a local agent API, so an AI agent (I use my Hermes agent) can say
 
 Everything runs on your own GPU. Nothing is uploaded and the server listens on loopback only.
 
-> Status: a personal tool that works well on my machine (Windows 11, RTX 5060 Ti 16 GB, 32 GB RAM), not a polished installer.
+> Status: a personal tool that works well on my machine (Windows, RTX 5060 Ti 16 GB, 32 GB RAM), not a polished installer.
 > The UI text is German. Issues and PRs are welcome.
 
 ![Start screen](docs/screenshots/start.svg)
