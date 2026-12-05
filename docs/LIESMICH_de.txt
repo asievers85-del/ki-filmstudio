@@ -1,0 +1,123 @@
+KI-FILMSTUDIO 4.0  (alles in einer App, lokal auf diesem PC)
+==============================================================
+
+Start:   Desktop-Verknuepfung "KI-Filmstudio" -> http://127.0.0.1:7870
+         Die App startet ComfyUI, Stimmen und alle Werkzeuge selbst im Hintergrund, wenn ein Auftrag
+         sie braucht, und beendet sie nach 15 Min. ohne Auftrag wieder (Einstellungen -> einstellbar).
+         Du musst ComfyUI oder andere Programme nie selbst oeffnen.
+Ausgabe: %USERPROFILE%\Videos\Filmstudio   (Bilder: ...\Filmstudio\Bilder)
+
+NEU in 4.0: Werkzeuge (Startseite in 3 Gruppen)
+----------------------------------------------
+Erstellen:   Foto wird Video (Kamera: ruhig, ranzoomen, rauszoomen, Schwenk links/rechts, umkreisen, Kran, Handkamera;
+             optional Endbild = Uebergang vom Foto zum Endbild) | Text wird Video (KI malt Startbild, dann Bewegung) |
+             Foto spricht (Text oder eigene Audiodatei; Schnell = LatentSync, Qualitaet = InfiniteTalk)
+Eigene Dateien bearbeiten:
+             Video umstylen (Comic/Anime/Pixar...; Bewegung bleibt - Wan 2.2 Fun Control) | Video verbessern (1080p + RIFE bis 60 fps) |
+             Video verlaengern (KI dreht weiter) | Lippensync (eigenes Video + neuer Text/Ton) | Untertitel (einbrennen + .srt) |
+             Fertig machen (Export-Format, Musik mit Ducking, Soundeffekte, Intro/Outro, Logo) | Bild vergroessern (2x) |
+             Foto im neuen Stil (IPAdapter, optional Gesicht genau = PuLID)
+Ton & Stimme: Sprachaufnahme (MP3) | Stimme klonen | Soundeffekte fuers Video | Musik unterlegen | Geraeusch aus Text (MMAudio) |
+             Text aus Audio/Video (Abschrift .txt + .srt, Whisper)
+Ausgabe: Videos ...\Filmstudio, Bilder ...\Filmstudio\Bilder, Ton ...\Filmstudio\Ton, Texte ...\Filmstudio\Texte
+Hermes/CLI: filmstudio.py tool <aktion> --bild/--video/--datei PFAD ... --wait   (Liste: filmstudio.py -h)
+
+Bedienung
+---------
+Startseite "Was willst du machen?" mit grossen Kacheln:
+  TikTok 60 Sekunden | Uwe & Horst | Kurzfilm | Erklaervideo | Bild-Studio | Bewegung uebertragen | Viele auf einmal
+Jeder Modus = 3 Schritte:  1 Idee & Text  ->  2 Stil & Figuren  ->  3 Erstellen
+  * "Skript schreiben lassen" (Skript-KI ueber OmniRoute/hermes-free) - Ergebnis ist frei editierbar.
+  * Leer lassen geht auch: dann schreibt die KI beim Erstellen.
+  * Schalter "Experte" (oben rechts) zeigt Seed, RIFE, 1080p, CapCut, Musik-Lautstaerke, SFX-Beschreibung.
+Rechts "Auftraege": Fortschritt in Worten + Restzeit, "Abbrechen"-Knopf (stoppt auch die Bilder-KI),
+  wartende Auftraege zeigen "Wartet auf: <Auftrag>, noch ca. X Min.". Es gibt nur EINE Grafikkarte: Auftraege laufen nacheinander.  "Projekte": Oeffnen (Einstellungen laden) / Nochmal machen.
+"Figuren": Name + Bild + Beschreibung + Stimme. Figuren bleiben in allen Bildern gleich (IPAdapter),
+  "Gesicht fixieren" (PuLID) fuer echte Gesichter. Testbild-Knopf. Eigene Stimme klonen (5-20 s Audio).
+"Einstellungen": Musik-Ordner + Upload, Wasserzeichen/Logo, Intro-/Outro-Text, Standards, Hintergrund-Programme.
+
+Funktionen
+----------
+Bild-Stile: Comic, Anime, Realistisch, Pixar-artig, Puppen (SDXL Arthemy Comics XL)
+Stimmen: Chatterbox (MIT, kommerziell nutzbar, Klonen) oder VoiceStudio/OmniVoice (nicht-kommerziell). Tempo-Regler, Anhoeren.
+Lippensync: "Qualitaet" (InfiniteTalk) oder "Schnell" (LatentSync 1.6, fuer echte Gesichter; Puppen -> automatisch Qualitaet)
+Musik: aus dem Musik-Ordner (%USERPROFILE%\Music\Filmstudio), wird beim Sprechen automatisch leiser.
+Soundeffekte automatisch: MMAudio hoert/sieht das Video und erzeugt passende Geraeusche.
+Export: TikTok, YouTube Shorts, Instagram Reels (1080x1920), YouTube 16:9 (1920x1080), Original; CapCut-Entwurf.
+Extras: Intro-/Outro-Karte, Wasserzeichen/Logo, Vorschaubild (_cover.jpg), Titel + Hashtags (.txt) neben dem Video.
+Batch: "Viele auf einmal" - eine Idee pro Zeile, laeuft nacheinander (z. B. ueber Nacht).
+
+Hermes / Kommandozeile
+----------------------
+Hermes-Skill: %USERPROFILE%\AppData\Local\hermes\skills\media\filmstudio\SKILL.md
+  -> "Hermes, mach ein Video ueber X"
+CLI: C:\AI\ComfyUI_windows_portable\python_embeded\python.exe C:\AI\filmstudio\app\filmstudio.py make --mode tiktok60 --idee "X" --wait
+     Modi: tiktok60, dialog, film, erklaervideo, bild   (status <id> | wait <id> | list | figuren)
+API (nur 127.0.0.1): POST /api/v1/make {"mode","idee",...}  GET /api/v1/status/<id>  GET /api/v1/jobs
+
+Wichtig: Nur ein Studio-Fenster/Server gleichzeitig (der Server bindet jetzt exklusiv an Port 7870;
+  frueher konnten zwei Server den Port teilen und Auftraege doppelt abarbeiten).
+
+Zusatz-Werkzeuge (eigene Python-Umgebungen, C:\AI\filmstudio\venvs, Code in C:\AI\filmstudio\tools)
+  chatterbox (Stimmen), latentsync (Lippensync), mmaudio (Soundeffekte), pulid (Gesicht fixieren)
+  Ein Werkzeug gilt als installiert, wenn <venv>\.ok existiert. Logs: C:\AI\filmstudio\logs
+
+==============================================================
+(alte Beschreibung von Version 1/2 folgt)
+
+KI-FILMSTUDIO  (lokal, nur auf diesem PC)
+=========================================
+
+Start:   Desktop-Verknuepfung "KI-Filmstudio" doppelklicken.
+         Startet bei Bedarf ComfyUI und VoiceStudio und oeffnet http://127.0.0.1:7870 im Browser.
+Ausgabe: %USERPROFILE%\Videos\Filmstudio
+
+Modi
+----
+1) Uwe & Horst
+   Dialogzeilen eingeben (Links = Uwe/braun, Rechts = Horst/rosa). Pro Zeile:
+   VoiceStudio-Stimme -> InfiniteTalk-Lippensync (Wan 2.1 14B) -> Clip.
+   Jeder Clip beginnt und endet exakt mit dem Standbild (puppets_base.png), alles wird
+   zu einem MP4 mit Ton (9:16, 25 fps) zusammengeschnitten. Die Einzelclips liegen in
+   C:\AI\filmstudio\work\<Auftrag>\lineNN.mp4 (fuer CapCut).
+   Renderzeit grob: 3-6 Minuten pro Zeile (Standard), "Schnell" ca. 40 % weniger.
+
+2) Kurzfilm
+   Szenen mit Bild (oder Bildbeschreibung -> Bild aus Wan 2.2 TI2V 5B), Text und Stimme.
+   Animation: Wan 2.2 I2V (Laenge = Laenge der Sprache, lange Szenen werden verkettet)
+   oder Ken-Burns. "Lippensync": eine Person im Bild spricht den Text (InfiniteTalk).
+
+3) Erklaervideo
+   Sprechertext + Bilder. Absaetze (Leerzeile) = ein Absatz pro Bild. Ken-Burns (schnell)
+   oder Wan-2.2-Bewegung, optional eingebrannte Untertitel.
+
+4. Bewegung (Motion-Capture): eigenes Handyvideo hochladen -> Wan Animate 2 uebertraegt
+   Kopf-/Koerper-/Mundbewegung auf die Figur im Referenzbild (leer = Uwe & Horst).
+   Ton aus dem Video kann uebernommen werden. Ca. 8 Min. pro 3 Sekunden (480x848).
+   (LivePortrait wurde getestet, erkennt Filzpuppen aber nicht als Gesicht.)
+
+Ausgabe-Optionen (gelten fuer alle Modi)
+----------------------------------------
+Untertitel: Whisper (ueber VoiceStudio) mit Wort-Timing; einbrennen im TikTok-Stil
+  (aktives Wort gelb) und/oder als SRT neben dem MP4 bzw. im CapCut-Entwurf.
+Fluessigkeit: RIFE verdoppelt die Bildrate (25 -> 50 fps).
+Hochskalieren: Real-ESRGAN x2 auf 1080x1920.
+CapCut-Entwurf: erscheint in CapCut unter "Projekte" (CapCut dabei geschlossen halten).
+  Der Entwurf verweist auf Dateien in C:\AI\filmstudio\work - diesen Ordner nicht leeren.
+
+Puppen-Uebergaenge: jeder Satz beginnt und endet exakt auf dem Standbild; am Ende fuehrt
+ein RIFE-Uebergang die Puppen in die Ausgangspose zurueck, Ton mit kurzer Blende.
+
+Stimmen
+-------
+Alle VoiceStudio-Profile erscheinen automatisch. "Uwe (Puppe)" und "Horst (Puppe)" wurden
+angelegt. Eigene Stimmen klonen: in VoiceStudio ein Profil anlegen -> Studio-Seite neu laden.
+Hinweis: OmniVoice ist CC-BY-NC (nicht-kommerziell).
+
+Technik
+-------
+Code:     C:\AI\filmstudio\app  (server.py, studio_core.py, studio_modes.py, studio_motion.py, postfx.py, index.html)
+Arbeit:   C:\AI\filmstudio\work      Logs: C:\AI\filmstudio\logs
+Python:   ComfyUI python_embeded (keine Zusatzpakete installiert), ffmpeg: C:\AI\tools\ffmpeg.exe
+Masken:   ComfyUI\input\fs_mask_left.png / fs_mask_right.png (wer spricht). Bei neuem
+          Puppenbild: Masken loeschen, werden aus MASK_BOXES in studio_core.py neu erzeugt.
